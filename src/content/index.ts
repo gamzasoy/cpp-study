@@ -5,8 +5,15 @@ import chapter03 from './chapter03'
 import chapter04 from './chapter04'
 import chapter05 from './chapter05'
 import chapter06 from './chapter06'
+import chapter07 from './chapter07'
+import chapter08 from './chapter08'
+import chapter09 from './chapter09'
+import chapter10 from './chapter10'
 
-export const chapters: Chapter[] = [chapter01, chapter02, chapter03, chapter04, chapter05, chapter06]
+export const chapters: Chapter[] = [
+  chapter01, chapter02, chapter03, chapter04, chapter05, chapter06,
+  chapter07, chapter08, chapter09, chapter10,
+]
 
 /** 학습 순서대로 펼친 전체 문제 목록 */
 export const allProblems: Problem[] = chapters.flatMap((c) => c.problems)

@@ -78,7 +78,7 @@ export default function HomePage() {
       })}
 
       <section className="world world-soon">
-        <span className="world-emoji">🏰</span> 월드 7. 객체의 성 — 곧 열려요!
+        <span className="world-emoji">🐉</span> 모든 월드를 클리어하면 전설의 C++ 용사가 될 수 있어요!
       </section>
     </main>
   )

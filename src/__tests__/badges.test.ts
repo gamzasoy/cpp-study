@@ -69,6 +69,15 @@ describe('progress store 보상', () => {
     expect(useProgress.getState().xp).toBe(memoryScenarios.reduce((n, m) => n + m.xp, 0) - memoryScenarios[0].xp + 15)
   })
 
+  it('모든 스테이지 클리어 배지', () => {
+    const all = chapters.flatMap((c) => c.problems)
+    const done = Object.fromEntries(all.slice(0, -1).map((p) => [p.id, { completed: true, hintsUsed: 1, earnedXp: 1 }]))
+    useProgress.setState({ problems: done })
+    const r = useProgress.getState().complete(all.at(-1)!.id, 10, day)
+    expect(r!.badges).toContain('legend')
+    expect(r!.badges).toContain(`world-${chapters.at(-1)!.id}`)
+  })
+
   it('syncBadges 는 기존 진행 상황으로 배지를 지급', () => {
     useProgress.setState({ problems: { 'basic-01': { completed: true, hintsUsed: 1, earnedXp: 15 } } })
     useProgress.getState().syncBadges(day)

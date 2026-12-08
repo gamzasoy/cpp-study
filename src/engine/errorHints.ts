@@ -73,6 +73,20 @@ const RULES: Rule[] = [
     explain: () => '여기에 값이나 변수가 와야 하는데 빠져 있어요. 연산자나 괄호 사이가 비어 있지 않은지 확인해 보세요.',
   },
   {
+    pattern: new RegExp(`${NAME} is an inaccessible base of`),
+    explain: (m) =>
+      `상속할 때 public 을 빠뜨린 것 같아요. class 자식 : public ${m[1]} 처럼 써야 자식을 부모 포인터나 참조로 가리킬 수 있어요.`,
+  },
+  {
+    pattern: /is private within this context/,
+    explain: () =>
+      'private 멤버는 클래스 밖에서 직접 쓸 수 없어요. public 멤버 함수(예: getter)를 통해 접근하거나, 꼭 필요하면 public 으로 옮기세요.',
+  },
+  {
+    pattern: /declaration of [‘'`"]auto [^’'`"]+[’'`"] has no initializer/,
+    explain: () => 'auto 는 초기값을 보고 자료형을 정해요. 선언할 때 값을 넣어 주거나(auto x = 0;), int 처럼 자료형을 직접 쓰세요.',
+  },
+  {
     pattern: /invalid operands of types/,
     explain: () =>
       '이 자료형끼리는 이 계산을 할 수 없어요. 포인터라면 * 를 붙여 가리키는 값을 꺼냈는지 확인해 보세요 (p 는 주소, *p 는 값).',

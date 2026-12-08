@@ -23,6 +23,13 @@ describe('explainCompileErrors', () => {
     expect(one("<source>:6:5: error: 'addBonus' was not declared in this scope").message).toContain('함수라면')
   })
 
+  it('클래스·상속·auto 에러', () => {
+    expect(one("<source>:11:25: error: 'Greeter' is an inaccessible base of 'LoudGreeter'").message).toContain('public Greeter')
+    expect(one("<source>:6:36: error: 'int P::s' is private within this context").message).toContain('private')
+    expect(one("<source>:4:10: error: declaration of 'auto n' has no initializer").message).toContain('auto')
+    expect(one("<source>:11:2: error: expected ';' after class definition").message).toContain('세미콜론')
+  })
+
   it('중괄호, 따옴표, 연산자 방향', () => {
     expect(one("<source>:9:1: error: expected '}' at end of input").message).toContain('}')
     expect(one('<source>:3:18: error: missing terminating " character').message).toContain('따옴표')

@@ -34,7 +34,9 @@ function run(exe: string, input: string): string {
   return spawnSync(exe, { input, timeout: 3000 }).stdout.toString()
 }
 
-const wrapMain = (lines: string[]) => `#include <iostream>\nint main() {\n${lines.join('\n')}\nreturn 0;\n}\n`
+// 'main 함수 안에 들어갈 코드' 퍼즐은 자주 쓰는 헤더를 모두 넣고 감싼다
+const HEADERS = ['iostream', 'string', 'vector', 'map', 'set', 'algorithm', 'memory'].map((h) => `#include <${h}>`).join('\n')
+const wrapMain = (lines: string[]) => `${HEADERS}\nint main() {\n${lines.join('\n')}\nreturn 0;\n}\n`
 
 describe.skipIf(!hasGpp)('g++ 로 문제 데이터 검증', () => {
   for (const p of allProblems) {
