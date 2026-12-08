@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { PuzzleProblem } from '../types'
 import type { Reward } from '../store/progress'
+import { playSound } from '../lib/sound'
 import { autoIndent, correctPrefixLength, isPuzzleSolved, shuffle } from '../engine/localGrader'
 
 interface Piece {
@@ -36,6 +37,7 @@ export default function PuzzleBoard({ problem, onAttempt }: Props) {
     if (solved) return
     setPool((p) => p.filter((x) => x.key !== piece.key))
     setAnswer((a) => [...a, piece])
+    playSound('tap')
     setFeedback({ kind: 'none' })
   }
 
@@ -58,10 +60,12 @@ export default function PuzzleBoard({ problem, onAttempt }: Props) {
     // 정답 줄 수보다 적게 놓았으면 아직 제출로 치지 않는다
     if (texts.length < problem.lines.length) {
       setFeedback({ kind: 'incomplete', missing: problem.lines.length - texts.length })
+      playSound('wrong')
       return
     }
     const correct = isPuzzleSolved(texts, problem.lines)
     const reward = onAttempt(correct)
+    playSound(correct ? 'correct' : 'wrong')
     setFeedback(
       correct ? { kind: 'solved', reward } : { kind: 'wrong', firstWrong: correctPrefixLength(texts, problem.lines) },
     )

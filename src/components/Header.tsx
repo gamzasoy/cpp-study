@@ -2,11 +2,14 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useProgress } from '../store/progress'
 import { displayStreak, levelFromXp } from '../lib/level'
+import { useSoundSettings } from '../lib/sound'
 
 export default function Header() {
   const xp = useProgress((s) => s.xp)
   const streak = useProgress((s) => s.streak)
   const lastStudyDate = useProgress((s) => s.lastStudyDate)
+  const muted = useSoundSettings((s) => s.muted)
+  const toggleMuted = useSoundSettings((s) => s.toggleMuted)
   const badgeCount = useProgress((s) => Object.keys(s.badges).length)
   const [today] = useState(() => new Date())
   // 처음 화면에 들어왔을 때의 XP. 이후 XP가 바뀌면 XP 바를 반짝이게 한다
@@ -22,6 +25,15 @@ export default function Header() {
         ⚔️ C++ 퀘스트
       </Link>
       <div className="stats">
+        <button
+          className="sound-toggle"
+          onClick={toggleMuted}
+          title={muted ? '효과음 켜기' : '효과음 끄기'}
+          aria-label={muted ? '효과음 켜기' : '효과음 끄기'}
+          aria-pressed={!muted}
+        >
+          {muted ? '🔇' : '🔊'}
+        </button>
         <Link to="/badges" className="badge-link" title="배지 컬렉션">
           🏅 {badgeCount}
         </Link>

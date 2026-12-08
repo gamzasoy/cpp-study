@@ -4,6 +4,7 @@ import type { Reward } from '../store/progress'
 import { useProgress } from '../store/progress'
 import { defaultRunner } from '../engine/runner'
 import { grade } from '../engine/grader'
+import { playSound } from '../lib/sound'
 import CodeEditor from './CodeEditor'
 import ResultPanel, { type PanelState } from './ResultPanel'
 
@@ -48,7 +49,9 @@ export default function CodeWorkspace({ problem, onAttempt }: Props) {
     setPanel({ kind: 'running', label: `채점 중... (테스트 ${problem.tests.length}개)` })
     try {
       const result = await grade(defaultRunner, code, problem.tests)
-      const reward = onAttempt(result.kind === 'graded' && result.passed)
+      const passed = result.kind === 'graded' && result.passed
+      const reward = onAttempt(passed)
+      playSound(passed ? 'correct' : 'wrong')
       setPanel({ kind: 'grade', result, earnedXp: reward?.xp ?? 0 })
       setResultKey((k) => k + 1)
     } catch (e) {

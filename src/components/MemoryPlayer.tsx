@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { computeFrames, type MemScenario } from '../engine/memory'
 import MemoryView from './MemoryView'
+import { playSound } from '../lib/sound'
 
 const TOKEN = /(\b(?:int|void|return|new|delete|nullptr|double|char|bool)\b|\b\d+\b)/g
 
@@ -56,6 +57,7 @@ export default function MemoryPlayer({ scenario, onFinish }: Props) {
 
   const choose = (choice: number) => {
     if (!predict) return
+    playSound(choice === predict.answer ? 'correct' : 'wrong')
     if (choice !== predict.answer) {
       setWrong((w) => (w.includes(choice) ? w : [...w, choice]))
       return

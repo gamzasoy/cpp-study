@@ -4,6 +4,7 @@ import type { Reward } from '../store/progress'
 import { badgeById } from '../lib/badges'
 import { useCountUp } from '../lib/useCountUp'
 import Confetti from './Confetti'
+import { playSound } from '../lib/sound'
 
 interface Props {
   reward: Reward
@@ -17,6 +18,12 @@ export default function Celebration({ reward, next, title = '스테이지 클리
   const xp = useCountUp(reward.xp, 900, 350)
   const leveledUp = reward.levelAfter > reward.levelBefore
   const badges = reward.badges.map(badgeById).filter((b) => b !== undefined)
+
+  // 정답 소리는 제출할 때 이미 났으니, 여기서는 레벨업과 배지 소리를 애니메이션에 맞춰 낸다
+  useEffect(() => {
+    if (leveledUp) playSound('levelUp', 0.5)
+    reward.badges.forEach((_, i) => playSound('badge', 0.9 + i * 0.25))
+  }, [reward, leveledUp])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { OutputProblem } from '../types'
 import type { Reward } from '../store/progress'
+import { playSound } from '../lib/sound'
 
 interface Props {
   problem: OutputProblem
@@ -19,6 +20,7 @@ export default function OutputQuiz({ problem, onAttempt }: Props) {
     if (solved || wrong.includes(i)) return
     const correct = i === problem.answer
     const r = onAttempt(correct)
+    playSound(correct ? 'correct' : 'wrong')
     if (correct) {
       setSolved(true)
       setReward(r)
