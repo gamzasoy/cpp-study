@@ -7,7 +7,10 @@ export default function Header() {
   const xp = useProgress((s) => s.xp)
   const streak = useProgress((s) => s.streak)
   const lastStudyDate = useProgress((s) => s.lastStudyDate)
+  const badgeCount = useProgress((s) => Object.keys(s.badges).length)
   const [today] = useState(() => new Date())
+  // 처음 화면에 들어왔을 때의 XP. 이후 XP가 바뀌면 XP 바를 반짝이게 한다
+  const [initialXp] = useState(xp)
   const { level, current, needed } = levelFromXp(xp)
   const shownStreak = displayStreak(streak, lastStudyDate, today)
 
@@ -17,12 +20,18 @@ export default function Header() {
         ⚔️ C++ 퀘스트
       </Link>
       <div className="stats">
+        <Link to="/badges" className="badge-link" title="배지 컬렉션">
+          🏅 {badgeCount}
+        </Link>
         <span className="streak" title="연속 학습일">
           🔥 {shownStreak}일
         </span>
-        <span className="level">Lv.{level}</span>
+        <span key={`lv-${level}`} className={`level ${xp !== initialXp ? 'level-pop' : ''}`}>
+          Lv.{level}
+        </span>
         <div className="xpbar" title={`${current} / ${needed} XP`}>
           <div className="xpbar-fill" style={{ width: `${(current / needed) * 100}%` }} />
+          {xp !== initialXp && <span key={xp} className="xpbar-glow" />}
           <span className="xpbar-text">
             {current} / {needed} XP
           </span>

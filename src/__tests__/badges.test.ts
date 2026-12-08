@@ -1,0 +1,61 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { BADGES, newlyEarnedBadges } from '../lib/badges'
+import { useProgress } from '../store/progress'
+import { chapters } from '../content'
+
+const day = new Date(2026, 11, 8)
+
+describe('newlyEarnedBadges', () => {
+  it('배지 id 는 중복되지 않는다', () => {
+    expect(new Set(BADGES.map((b) => b.id)).size).toBe(BADGES.length)
+  })
+
+  it('이미 가진 배지는 다시 주지 않는다', () => {
+    const ctx = { xp: 20, streak: 1, problems: { 'basic-01': { completed: true, hintsUsed: 0, attempts: 1 } } }
+    expect(newlyEarnedBadges(ctx, {})).toEqual(['first-step', 'one-shot', 'self-made'])
+    expect(newlyEarnedBadges(ctx, { 'first-step': '', 'one-shot': '', 'self-made': '' })).toEqual([])
+  })
+
+  it('레벨, 스트릭 배지', () => {
+    const ids = newlyEarnedBadges({ xp: 450, streak: 7, problems: {} }, {})
+    expect(ids).toEqual(['streak-3', 'streak-7', 'level-3'])
+  })
+})
+
+describe('progress store 보상', () => {
+  beforeEach(() => useProgress.getState().reset())
+
+  it('첫 제출 정답이면 첫걸음/원샷/스스로 배지', () => {
+    const s = useProgress.getState()
+    s.recordAttempt('basic-01')
+    const r = s.complete('basic-01', 20, day)
+    expect(r).toEqual({ xp: 20, levelBefore: 1, levelAfter: 1, badges: ['first-step', 'one-shot', 'self-made'] })
+    expect(Object.keys(useProgress.getState().badges)).toHaveLength(3)
+    expect(useProgress.getState().complete('basic-01', 20, day)).toBeNull()
+  })
+
+  it('힌트·여러 번 시도 시 해당 배지 없음, 5번 이상이면 끈기 배지', () => {
+    const s = useProgress.getState()
+    s.revealHint('basic-01')
+    for (let i = 0; i < 5; i++) s.recordAttempt('basic-01')
+    expect(s.complete('basic-01', 20, day)!.badges).toEqual(['first-step', 'never-give-up'])
+  })
+
+  it('월드 클리어와 레벨업', () => {
+    const s = useProgress.getState()
+    let last = null
+    for (const p of chapters[0].problems) {
+      s.recordAttempt(p.id)
+      last = s.complete(p.id, p.xp, day)
+    }
+    // 20+20+25+30+35 = 130 XP → 레벨 2
+    expect(last).toMatchObject({ levelBefore: 1, levelAfter: 2 })
+    expect(last!.badges).toEqual(['no-hint-5', 'world-1'])
+  })
+
+  it('syncBadges 는 기존 진행 상황으로 배지를 지급', () => {
+    useProgress.setState({ problems: { 'basic-01': { completed: true, hintsUsed: 1, earnedXp: 15 } } })
+    useProgress.getState().syncBadges(day)
+    expect(Object.keys(useProgress.getState().badges)).toEqual(['first-step'])
+  })
+})

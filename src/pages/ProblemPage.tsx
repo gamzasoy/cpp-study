@@ -8,6 +8,8 @@ import RichText from '../components/RichText'
 import CodeEditor from '../components/CodeEditor'
 import HintBox from '../components/HintBox'
 import ResultPanel, { type PanelState } from '../components/ResultPanel'
+import Celebration from '../components/Celebration'
+import type { Reward } from '../store/progress'
 
 function errorMessage(e: unknown): string {
   const msg = e instanceof Error ? e.message : String(e)
@@ -25,11 +27,14 @@ function ProblemView({ id }: { id: string }) {
   const progress = useProgress((s) => s.problems[id])
   const draft = useProgress((s) => s.drafts[id])
   const allProgress = useProgress((s) => s.problems)
-  const { saveDraft, revealHint, complete } = useProgress.getState()
+  const { saveDraft, revealHint, recordAttempt, complete } = useProgress.getState()
 
   const [code, setCode] = useState(draft ?? found?.problem.starterCode ?? '')
   const [stdin, setStdin] = useState(found?.problem.tests[0]?.input ?? '')
   const [panel, setPanel] = useState<PanelState>({ kind: 'idle' })
+  const [celebrate, setCelebrate] = useState<Reward | null>(null)
+  // 결과가 나올 때마다 증가시켜 결과 패널 애니메이션(흔들기 등)을 다시 재생
+  const [resultKey, setResultKey] = useState(0)
 
   if (!found) return <Navigate to="/" replace />
   const { chapter, problem, index } = found
@@ -49,6 +54,7 @@ function ProblemView({ id }: { id: string }) {
     setPanel({ kind: 'running', label: '컴파일하고 실행하는 중...' })
     try {
       setPanel({ kind: 'run', result: await defaultRunner.run(code, stdin) })
+      setResultKey((k) => k + 1)
     } catch (e) {
       setPanel({ kind: 'error', message: errorMessage(e) })
     }
@@ -58,8 +64,11 @@ function ProblemView({ id }: { id: string }) {
     setPanel({ kind: 'running', label: `채점 중... (테스트 ${problem.tests.length}개)` })
     try {
       const result = await grade(defaultRunner, code, problem.tests)
-      const earnedXp = result.kind === 'graded' && result.passed ? complete(id, problem.xp) : 0
-      setPanel({ kind: 'grade', result, earnedXp })
+      recordAttempt(id)
+      const reward = result.kind === 'graded' && result.passed ? complete(id, problem.xp) : null
+      setPanel({ kind: 'grade', result, earnedXp: reward?.xp ?? 0 })
+      setResultKey((k) => k + 1)
+      if (reward) setCelebrate(reward)
     } catch (e) {
       setPanel({ kind: 'error', message: errorMessage(e) })
     }
@@ -115,7 +124,7 @@ function ProblemView({ id }: { id: string }) {
             ✅ 제출
           </button>
         </div>
-        <ResultPanel state={panel} />
+        <ResultPanel key={resultKey} state={panel} />
         {justPassed && (
           <div className="next">
             {next ? (
@@ -130,6 +139,7 @@ function ProblemView({ id }: { id: string }) {
           </div>
         )}
       </section>
+      {celebrate && <Celebration reward={celebrate} next={next} onClose={() => setCelebrate(null)} />}
     </main>
   )
 }

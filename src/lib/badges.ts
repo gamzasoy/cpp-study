@@ -1,0 +1,120 @@
+import { chapters } from '../content'
+import { levelFromXp } from './level'
+
+/** 배지 조건 판정에 필요한 진행 상황 요약 */
+export interface BadgeContext {
+  xp: number
+  streak: number
+  problems: Record<string, { completed: boolean; hintsUsed: number; attempts?: number }>
+}
+
+export interface Badge {
+  id: string
+  emoji: string
+  name: string
+  description: string
+  earned: (ctx: BadgeContext) => boolean
+}
+
+const solved = (ctx: BadgeContext) => Object.values(ctx.problems).filter((p) => p.completed)
+
+function chapterClear(chapterId: number): (ctx: BadgeContext) => boolean {
+  return (ctx) => {
+    const chapter = chapters.find((c) => c.id === chapterId)
+    return Boolean(chapter && chapter.problems.every((p) => ctx.problems[p.id]?.completed))
+  }
+}
+
+export const BADGES: Badge[] = [
+  {
+    id: 'first-step',
+    emoji: '👣',
+    name: '첫걸음',
+    description: '첫 번째 문제를 해결했어요',
+    earned: (ctx) => solved(ctx).length >= 1,
+  },
+  {
+    id: 'one-shot',
+    emoji: '🎯',
+    name: '원샷 원킬',
+    description: '한 번의 제출로 정답을 맞혔어요',
+    earned: (ctx) => solved(ctx).some((p) => p.attempts === 1),
+  },
+  {
+    id: 'self-made',
+    emoji: '🧠',
+    name: '스스로 해냈다',
+    description: '힌트 없이 문제를 해결했어요',
+    earned: (ctx) => solved(ctx).some((p) => p.hintsUsed === 0),
+  },
+  {
+    id: 'never-give-up',
+    emoji: '💪',
+    name: '포기를 모르는 자',
+    description: '5번 이상 도전한 끝에 문제를 해결했어요',
+    earned: (ctx) => solved(ctx).some((p) => (p.attempts ?? 0) >= 5),
+  },
+  {
+    id: 'no-hint-5',
+    emoji: '🦉',
+    name: '지혜로운 올빼미',
+    description: '힌트 없이 5문제를 해결했어요',
+    earned: (ctx) => solved(ctx).filter((p) => p.hintsUsed === 0).length >= 5,
+  },
+  {
+    id: 'world-1',
+    emoji: '🏡',
+    name: '기초 마을 졸업',
+    description: '월드 1을 모두 클리어했어요',
+    earned: chapterClear(1),
+  },
+  {
+    id: 'world-2',
+    emoji: '🌲',
+    name: '숲의 길잡이',
+    description: '월드 2를 모두 클리어했어요',
+    earned: chapterClear(2),
+  },
+  {
+    id: 'world-3',
+    emoji: '🌀',
+    name: '동굴 탐험가',
+    description: '월드 3을 모두 클리어했어요',
+    earned: chapterClear(3),
+  },
+  {
+    id: 'streak-3',
+    emoji: '🔥',
+    name: '불붙었다',
+    description: '3일 연속으로 공부했어요',
+    earned: (ctx) => ctx.streak >= 3,
+  },
+  {
+    id: 'streak-7',
+    emoji: '☄️',
+    name: '일주일 개근',
+    description: '7일 연속으로 공부했어요',
+    earned: (ctx) => ctx.streak >= 7,
+  },
+  {
+    id: 'level-3',
+    emoji: '🥉',
+    name: '견습 코더',
+    description: '레벨 3에 도달했어요',
+    earned: (ctx) => levelFromXp(ctx.xp).level >= 3,
+  },
+  {
+    id: 'level-5',
+    emoji: '🥈',
+    name: '숙련 코더',
+    description: '레벨 5에 도달했어요',
+    earned: (ctx) => levelFromXp(ctx.xp).level >= 5,
+  },
+]
+
+export const badgeById = (id: string): Badge | undefined => BADGES.find((b) => b.id === id)
+
+/** 조건을 만족했지만 아직 갖고 있지 않은 배지 id 목록 */
+export function newlyEarnedBadges(ctx: BadgeContext, owned: Record<string, unknown>): string[] {
+  return BADGES.filter((b) => !(b.id in owned) && b.earned(ctx)).map((b) => b.id)
+}

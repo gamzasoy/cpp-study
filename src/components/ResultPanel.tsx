@@ -12,7 +12,7 @@ export type PanelState =
 function CompileErrors({ output }: { output: string }) {
   const hints = explainCompileErrors(output)
   return (
-    <div className="result result-bad">
+    <div className="result result-bad shake">
       <h3>🛠️ 컴파일 에러</h3>
       <ul className="error-hints">
         {hints.map((h, i) => (
@@ -95,7 +95,7 @@ export default function ResultPanel({ state }: { state: PanelState }) {
       }
       const failed = g.tests[g.tests.length - 1]
       return (
-        <div className="result result-bad">
+        <div className="result result-bad shake">
           <h3>
             ❌ 아쉬워요! ({g.tests.length - 1}개 통과)
           </h3>
