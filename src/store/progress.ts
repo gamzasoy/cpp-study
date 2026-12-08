@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 import { levelFromXp, nextStreak, toDateKey, xpWithHints } from '../lib/level'
 import { newlyEarnedBadges } from '../lib/badges'
 
-interface ProblemProgress {
+export interface ProblemProgress {
   completed: boolean
   hintsUsed: number
   earnedXp: number

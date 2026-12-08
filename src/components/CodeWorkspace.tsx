@@ -9,6 +9,9 @@ import CodeEditor from './CodeEditor'
 import ResultPanel, { type PanelState } from './ResultPanel'
 
 function errorMessage(e: unknown): string {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return '📴 지금은 오프라인이에요. 레슨 읽기와 출력 맞히기·코드 퍼즐은 계속 할 수 있지만, 코드 실행은 인터넷에 연결된 뒤에 할 수 있어요.'
+  }
   const msg = e instanceof Error ? e.message : String(e)
   return `코드 실행 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요. (${msg})`
 }

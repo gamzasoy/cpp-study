@@ -40,7 +40,7 @@
 | 프론트엔드 | React + TypeScript + Vite |
 | 코드 에디터 | Monaco Editor (`@monaco-editor/react`) |
 | 코드 실행 | Compiler Explorer(godbolt.org) 실행 API — 무료, API 키 불필요. `src/engine/runner.ts`의 `Runner` 인터페이스 뒤에 숨겨 두어 Judge0/자체 서버로 교체 가능 |
-| 상태 저장 | Zustand + localStorage (이후 Supabase로 동기화) |
+| 상태 저장 | Zustand + localStorage, 로그인하면 Supabase 로 동기화 (`src/lib/cloud.ts`, `merge.ts`) |
 | 라우팅 | React Router |
 | 테스트 | Vitest |
 
@@ -51,8 +51,10 @@ src/
 ├─ pages/        HomePage(스테이지 맵), ProblemPage
 ├─ engine/       runner.ts(코드 실행) grader.ts(채점) errorHints.ts(에러 번역)
 ├─ store/        progress.ts(XP·스트릭·완료 기록)
-├─ lib/          level.ts(레벨 계산)
+├─ lib/          level.ts(레벨) badges.ts sound.ts(효과음) merge.ts·cloud.ts·auth.ts(동기화)
 └─ content/      chapter01~10.ts (문제 데이터)
+pwa/             sw-template.js (빌드 때 dist/sw.js 로 생성)
+supabase/        schema.sql (진행 상황 테이블 + 보안 규칙)
 ```
 
 ## 6. 문제 데이터 형식
@@ -89,7 +91,7 @@ src/
 | 3. 문제 유형 확장 | 출력 맞히기, 코드 퍼즐, 버그 헌트 — 월드마다 1개씩, 총 24문제 | ✅ |
 | 4. 시각화 | 메모리 실험실: 시나리오 6개(변수, 참조, 포인터, 값/참조 전달, new/delete, 배열과 포인터), 예측 문제, 실험 완료 XP·배지 2종, 레슨에서 바로 연결(`visual` 필드) | ✅ |
 | 5. 콘텐츠 | 월드 4~10 (각 8문제, 메모리 실험실과 연결) → 10개 월드 총 80문제, 전체 클리어 배지 🐉 | ✅ |
-| 6. 계정·배포 | Supabase 로그인, Vercel 배포, PWA | ⏳ |
+| 6. 계정·배포 | Supabase 이메일 링크 로그인 + 진행 상황 자동 동기화(두 기기 기록 합치기), PWA(설치·오프라인), Vercel 배포 설정 (`vercel.json`) | ✅ (실제 배포는 계정 연결 필요) |
 
 ## 8. 주의할 점
 - **실행 보안**: 사용자 코드는 절대 우리 서버에서 직접 실행하지 않음 → 외부 샌드박스 사용.

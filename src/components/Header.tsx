@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { useProgress } from '../store/progress'
 import { displayStreak, levelFromXp } from '../lib/level'
 import { useSoundSettings } from '../lib/sound'
+import { cloudEnabled } from '../lib/auth'
+import { useCloud } from '../lib/cloud'
 
 export default function Header() {
   const xp = useProgress((s) => s.xp)
@@ -10,6 +12,8 @@ export default function Header() {
   const lastStudyDate = useProgress((s) => s.lastStudyDate)
   const muted = useSoundSettings((s) => s.muted)
   const toggleMuted = useSoundSettings((s) => s.toggleMuted)
+  const cloud = useCloud((s) => s.status)
+  const signedIn = useCloud((s) => s.email !== null)
   const badgeCount = useProgress((s) => Object.keys(s.badges).length)
   const [today] = useState(() => new Date())
   // 처음 화면에 들어왔을 때의 XP. 이후 XP가 바뀌면 XP 바를 반짝이게 한다
@@ -25,6 +29,15 @@ export default function Header() {
         ⚔️ C++ 퀘스트
       </Link>
       <div className="stats">
+        {cloudEnabled && (
+          <Link
+            to="/account"
+            className={`cloud-link cloud-${cloud}`}
+            title={signedIn ? '진행 상황 저장 (로그인됨)' : '로그인하고 진행 상황 저장하기'}
+          >
+            {signedIn ? (cloud === 'error' ? '⚠️' : cloud === 'syncing' ? '🔄' : '☁️') : '로그인'}
+          </Link>
+        )}
         <button
           className="sound-toggle"
           onClick={toggleMuted}
