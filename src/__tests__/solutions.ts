@@ -1,0 +1,21 @@
+/** 테스트 전용 모범답안. 앱 번들에는 포함되지 않는다 (src/__tests__ 에서만 import). */
+export const SOLUTIONS: Record<string, string> = {
+  "basic-01": "#include <iostream>\nint main(){std::cout<<\"Hello, C++!\"<<std::endl;}",
+  "basic-02": "#include <iostream>\nint main(){std::cout<<\"*\\n**\\n***\\n\";}",
+  "basic-03": "#include <iostream>\nint main(){int a=17,b=5;std::cout<<a+b<<\"\\n\"<<a-b<<\"\\n\"<<a*b<<\"\\n\"<<a/b<<\"\\n\"<<a%b<<\"\\n\";}",
+  "basic-04": "#include <iostream>\nint main(){int a,b;std::cin>>a>>b;std::cout<<a+b<<\"\\n\";}",
+  "basic-05": "#include <iostream>\nint main(){int w,h;std::cin>>w>>h;std::cout<<\"넓이: \"<<w*h<<\"\\n둘레: \"<<(w+h)*2<<\"\\n\";}",
+  "cond-01": "#include <iostream>\nint main(){int n;std::cin>>n;std::cout<<(n%2==0?\"짝수\":\"홀수\");}",
+  "cond-02": "#include <iostream>\nint main(){int n;std::cin>>n;if(n>0)std::cout<<\"양수\";else if(n<0)std::cout<<\"음수\";else std::cout<<\"영\";}",
+  "cond-03": "#include <iostream>\nint main(){int s;std::cin>>s;char g;if(s>=90)g='A';else if(s>=80)g='B';else if(s>=70)g='C';else if(s>=60)g='D';else g='F';std::cout<<g;}",
+  "cond-04": "#include <iostream>\nint main(){int a,b,c;std::cin>>a>>b>>c;int m=a;if(b>m)m=b;if(c>m)m=c;std::cout<<m;}",
+  "cond-05": "#include <iostream>\nint main(){int y;std::cin>>y;std::cout<<(((y%4==0&&y%100!=0)||y%400==0)?\"윤년\":\"평년\");}",
+  "loop-01": "#include <iostream>\nint main(){int n;std::cin>>n;for(int i=1;i<=n;i++)std::cout<<i<<\"\\n\";}",
+  "loop-02": "#include <iostream>\nint main(){int n;std::cin>>n;int s=0;for(int i=1;i<=n;i++)s+=i;std::cout<<s;}",
+  "loop-03": "#include <iostream>\nint main(){int n;std::cin>>n;for(int i=1;i<=9;i++)std::cout<<n<<\" x \"<<i<<\" = \"<<n*i<<\"\\n\";}",
+  "loop-04": "#include <iostream>\nint main(){int n;std::cin>>n;for(int r=1;r<=n;r++){for(int c=1;c<=r;c++)std::cout<<\"*\";std::cout<<\"\\n\";}}",
+  "loop-05": "#include <iostream>\nint main(){int n;std::cin>>n;for(int i=1;i<=n;i++){if(i%15==0)std::cout<<\"FizzBuzz\";else if(i%3==0)std::cout<<\"Fizz\";else if(i%5==0)std::cout<<\"Buzz\";else std::cout<<i;std::cout<<\"\\n\";}}",
+  "basic-bug-1": "#include <iostream>\nint main(){int a,b;std::cin>>a>>b;std::cout<<a*b<<\"\\n\";}",
+  "cond-bug-1": "#include <iostream>\nint main(){int n;std::cin>>n;if(n==0)std::cout<<\"영\\n\";else std::cout<<\"영이 아님\\n\";}",
+  "loop-bug-1": "#include <iostream>\nint main(){int n;std::cin>>n;int sum=0;for(int i=1;i<=n;i++){if(i%2==0)sum+=i;}std::cout<<sum<<\"\\n\";}",
+}

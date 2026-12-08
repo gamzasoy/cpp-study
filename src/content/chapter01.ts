@@ -65,6 +65,26 @@ int main() {
       xp: 20,
     },
     {
+      id: 'basic-puzzle-1',
+      type: 'puzzle',
+      title: '프로그램 조립하기',
+      lesson: `C++ 프로그램은 항상 같은 뼈대를 가지고 있어요.
+
+1. 필요한 도구 가져오기 (\`#include\`)
+2. \`main\` 함수 열기 \`{\`
+3. 할 일 적기
+4. \`return 0;\` 으로 끝났다고 알리기
+5. \`main\` 함수 닫기 \`}\`
+
+들여쓰기는 자동으로 맞춰 드릴게요. 순서에만 집중하세요!`,
+      task: '코드 조각을 눌러서 Hi! 를 출력하는 프로그램을 완성하세요. 하나는 함정이에요!',
+      lines: ['#include <iostream>', 'int main() {', 'std::cout << "Hi!\\n";', 'return 0;', '}'],
+      distractors: ['std::cout >> "Hi!\\n";'],
+      explanation: '출력은 std::cout << 예요. >> 는 입력(std::cin)에서 쓰는 방향이에요.',
+      hints: ['맨 처음에는 도구를 가져오는 #include 가 와요.', 'return 0; 은 main 의 닫는 } 바로 앞에 와요.'],
+      xp: 20,
+    },
+    {
       id: 'basic-03',
       title: '변수와 계산',
       lesson: `**변수**는 값을 담는 상자예요. 정수는 \`int\` 상자에 담아요.
@@ -95,6 +115,31 @@ int main() {
       xp: 25,
     },
     {
+      id: 'basic-output-1',
+      type: 'output',
+      title: '나눗셈의 비밀',
+      lesson: `정수(\`int\`)끼리 나누면 결과도 정수예요. 소수점 아래는 **버려져요**.
+
+- \`9 / 4\` → \`2\`
+- \`9 % 4\` → \`1\` (나머지)
+
+실수 결과가 필요하면 \`double\` 을 써야 하는데, 그건 나중에 배워요.`,
+      task: '이 프로그램은 무엇을 출력할까요?',
+      code: `#include <iostream>
+
+int main() {
+    int a = 7;
+    int b = 2;
+    std::cout << a / b << " " << a % b;
+    return 0;
+}`,
+      choices: ['3.5 0', '3 1', '3 0.5', '4 1'],
+      answer: 1,
+      explanation: '7 / 2 는 정수 나눗셈이라 3.5 가 아니라 3 이에요. 7 % 2 는 7 을 2 로 나눈 나머지 1 이에요.',
+      hints: ['int 끼리 나누면 소수점 아래는 버려져요.'],
+      xp: 15,
+    },
+    {
       id: 'basic-04',
       title: '입력 받아 더하기',
       lesson: `키보드로 값을 입력받을 때는 \`std::cin\` 과 \`>>\` 를 써요. 화살표 방향이 변수 쪽을 향해요!
@@ -121,6 +166,38 @@ int main() {
         { input: '0 0', expected: '0' },
       ],
       hints: ['std::cin >> a >> b; 로 두 수를 받을 수 있어요.', 'std::cout << a + b << "\\n";'],
+      xp: 30,
+    },
+    {
+      id: 'basic-bug-1',
+      type: 'bugfix',
+      title: '고장 난 곱셈기',
+      lesson: `🐛 **버그 헌트!** 이미 작성된 코드에 버그가 숨어 있어요.
+
+버그에는 두 종류가 있어요.
+- **컴파일 에러**: 문법이 틀려서 실행조차 안 되는 버그
+- **논리 에러**: 실행은 되지만 결과가 틀리는 버그 (더 찾기 어려워요!)
+
+먼저 ▶ 실행을 눌러 보고, 에러 메시지와 결과를 단서로 삼으세요.`,
+      task: '두 수를 입력받아 곱을 출력해야 하는 프로그램이에요. 버그를 모두 찾아 고치세요.\n\n입력 예: 3 4\n출력 예: 12',
+      starterCode: `#include <iostream>
+
+int main() {
+    int a, b;
+    std::cin << a << b;
+    std::cout << a + b << "\\n";
+    return 0;
+}
+`,
+      tests: [
+        { input: '3 4', expected: '12' },
+        { input: '5 5', expected: '25' },
+        { input: '0 9', expected: '0' },
+      ],
+      hints: [
+        '입력할 때 화살표는 변수 쪽을 향해요: std::cin >> a',
+        '곱셈 기호는 * 예요.',
+      ],
       xp: 30,
     },
     {

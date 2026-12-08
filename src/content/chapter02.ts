@@ -75,6 +75,39 @@ int main() {
       xp: 30,
     },
     {
+      id: 'cond-bug-1',
+      type: 'bugfix',
+      title: '= 와 == 의 함정',
+      lesson: `🐛 초보자가 가장 많이 하는 실수 중 하나예요.
+
+- \`n = 0\` : n 에 0 을 **넣어라** (대입)
+- \`n == 0\` : n 이 0 과 **같은가?** (비교)
+
+\`if (n = 0)\` 이라고 쓰면 컴파일 에러가 나지 않아요! 대신 n 에 0 이 들어가고, 조건은 항상 거짓이 돼요.
+이런 버그는 결과를 보고 찾아야 해요.`,
+      task: '정수를 입력받아 0 이면 영, 아니면 영이 아님 을 출력해야 해요. 그런데 0 을 넣어도 영이 아님 이 나와요. 고쳐 주세요!',
+      starterCode: `#include <iostream>
+
+int main() {
+    int n;
+    std::cin >> n;
+    if (n = 0) {
+        std::cout << "영\\n";
+    } else {
+        std::cout << "영이 아님\\n";
+    }
+    return 0;
+}
+`,
+      tests: [
+        { input: '0', expected: '영' },
+        { input: '5', expected: '영이 아님' },
+        { input: '-2', expected: '영이 아님' },
+      ],
+      hints: ['if 의 괄호 안을 잘 보세요. 비교하고 있나요, 대입하고 있나요?', 'if (n == 0)'],
+      xp: 30,
+    },
+    {
       id: 'cond-03',
       title: '성적 판정기',
       lesson: `\`else if\` 는 위에서부터 검사하니까 **순서**가 중요해요.
@@ -108,6 +141,32 @@ int main() {
         '경계값(90, 80...)에서 >= 를 썼는지 확인해 보세요.',
       ],
       xp: 35,
+    },
+    {
+      id: 'cond-output-1',
+      type: 'output',
+      title: '순서가 바뀐 성적표',
+      lesson: `\`else if\` 는 위에서부터 검사하고, **처음으로 참인 곳 하나만** 실행해요.
+그래서 조건의 순서가 바뀌면 결과도 달라질 수 있어요.`,
+      task: '이 프로그램은 무엇을 출력할까요?',
+      code: `#include <iostream>
+
+int main() {
+    int score = 85;
+    if (score >= 60) {
+        std::cout << "D";
+    } else if (score >= 80) {
+        std::cout << "B";
+    } else {
+        std::cout << "F";
+    }
+    return 0;
+}`,
+      choices: ['B', 'D', 'DB', 'F'],
+      answer: 1,
+      explanation: '85 >= 60 이 먼저 참이 되어서 D 를 출력하고 끝나요. 아래의 else if 는 검사조차 하지 않아요. 그래서 높은 기준부터 검사해야 해요!',
+      hints: ['위에서부터 하나씩 검사해 보세요. 85 >= 60 은 참일까요?', 'else if 는 앞의 조건이 거짓일 때만 검사해요.'],
+      xp: 20,
     },
     {
       id: 'cond-04',
@@ -145,6 +204,35 @@ int main() {
         '다른 방법: int maxVal = a; 로 시작해서 b, c 가 더 크면 바꿔치기!',
       ],
       xp: 35,
+    },
+    {
+      id: 'cond-puzzle-1',
+      type: 'puzzle',
+      title: '짝홀 판별기 조립',
+      lesson: `if-else 문의 모양을 다시 떠올려 볼까요?
+
+\`\`\`
+if (조건) {
+    // 참일 때
+} else {
+    // 거짓일 때
+}
+\`\`\`
+\`} else {\` 는 앞 블록을 닫으면서 동시에 새 블록을 열어요.`,
+      task: 'main 함수 안에 들어갈 코드예요. 정수를 입력받아 짝수 또는 홀수를 출력하도록 조각을 순서대로 놓으세요.',
+      lines: [
+        'int n;',
+        'std::cin >> n;',
+        'if (n % 2 == 0) {',
+        'std::cout << "짝수";',
+        '} else {',
+        'std::cout << "홀수";',
+        '}',
+      ],
+      distractors: ['if (n % 2 = 0) {'],
+      explanation: '변수 선언 → 입력 → 조건 검사 순서예요. 비교는 = 가 아니라 == 로 해요.',
+      hints: ['변수는 쓰기 전에 먼저 선언해야 해요.', '"짝수" 출력은 if 블록 안, "홀수" 출력은 else 블록 안에 들어가요.'],
+      xp: 25,
     },
     {
       id: 'cond-05',

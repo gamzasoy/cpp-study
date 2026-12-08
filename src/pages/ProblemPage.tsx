@@ -1,20 +1,16 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { findProblem, isUnlocked, nextProblem } from '../content'
-import { useProgress } from '../store/progress'
-import { defaultRunner } from '../engine/runner'
-import { grade } from '../engine/grader'
+import { useProgress, type Reward } from '../store/progress'
+import { KIND_INFO, problemKind, type Problem } from '../types'
 import RichText from '../components/RichText'
-import CodeEditor from '../components/CodeEditor'
 import HintBox from '../components/HintBox'
-import ResultPanel, { type PanelState } from '../components/ResultPanel'
 import Celebration from '../components/Celebration'
-import type { Reward } from '../store/progress'
+import OutputQuiz from '../components/OutputQuiz'
+import PuzzleBoard from '../components/PuzzleBoard'
 
-function errorMessage(e: unknown): string {
-  const msg = e instanceof Error ? e.message : String(e)
-  return `코드 실행 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요. (${msg})`
-}
+// 에디터(Monaco)가 무거우므로 코드 작성 문제에서만 불러온다
+const CodeWorkspace = lazy(() => import('../components/CodeWorkspace'))
 
 export default function ProblemPage() {
   const { id = '' } = useParams()
@@ -22,60 +18,45 @@ export default function ProblemPage() {
   return <ProblemView key={id} id={id} />
 }
 
+function Workspace({ problem, onAttempt }: { problem: Problem; onAttempt: (correct: boolean) => Reward | null }) {
+  switch (problem.type) {
+    case 'output':
+      return <OutputQuiz problem={problem} onAttempt={onAttempt} />
+    case 'puzzle':
+      return <PuzzleBoard problem={problem} onAttempt={onAttempt} />
+    default:
+      return (
+        <Suspense fallback={<div className="editor editor-loading">에디터 불러오는 중...</div>}>
+          <CodeWorkspace problem={problem} onAttempt={onAttempt} />
+        </Suspense>
+      )
+  }
+}
+
 function ProblemView({ id }: { id: string }) {
   const found = findProblem(id)
   const progress = useProgress((s) => s.problems[id])
-  const draft = useProgress((s) => s.drafts[id])
   const allProgress = useProgress((s) => s.problems)
-  const { saveDraft, revealHint, recordAttempt, complete } = useProgress.getState()
+  const { revealHint, recordAttempt, complete } = useProgress.getState()
 
-  const [code, setCode] = useState(draft ?? found?.problem.starterCode ?? '')
-  const [stdin, setStdin] = useState(found?.problem.tests[0]?.input ?? '')
-  const [panel, setPanel] = useState<PanelState>({ kind: 'idle' })
   const [celebrate, setCelebrate] = useState<Reward | null>(null)
-  // 결과가 나올 때마다 증가시켜 결과 패널 애니메이션(흔들기 등)을 다시 재생
-  const [resultKey, setResultKey] = useState(0)
+  const [solvedNow, setSolvedNow] = useState(false)
 
   if (!found) return <Navigate to="/" replace />
   const { chapter, problem, index } = found
   if (!isUnlocked(id, (pid) => Boolean(allProgress[pid]?.completed))) return <Navigate to="/" replace />
 
   const completed = Boolean(progress?.completed)
-  const busy = panel.kind === 'running'
   const next = nextProblem(id)
-  const justPassed = panel.kind === 'grade' && panel.result.kind === 'graded' && panel.result.passed
+  const kind = KIND_INFO[problemKind(problem)]
 
-  const onChange = (v: string) => {
-    setCode(v)
-    saveDraft(id, v)
-  }
-
-  const onRun = async () => {
-    setPanel({ kind: 'running', label: '컴파일하고 실행하는 중...' })
-    try {
-      setPanel({ kind: 'run', result: await defaultRunner.run(code, stdin) })
-      setResultKey((k) => k + 1)
-    } catch (e) {
-      setPanel({ kind: 'error', message: errorMessage(e) })
-    }
-  }
-
-  const onSubmit = async () => {
-    setPanel({ kind: 'running', label: `채점 중... (테스트 ${problem.tests.length}개)` })
-    try {
-      const result = await grade(defaultRunner, code, problem.tests)
-      recordAttempt(id)
-      const reward = result.kind === 'graded' && result.passed ? complete(id, problem.xp) : null
-      setPanel({ kind: 'grade', result, earnedXp: reward?.xp ?? 0 })
-      setResultKey((k) => k + 1)
-      if (reward) setCelebrate(reward)
-    } catch (e) {
-      setPanel({ kind: 'error', message: errorMessage(e) })
-    }
-  }
-
-  const onResetCode = () => {
-    if (confirm('작성한 코드를 지우고 처음 상태로 되돌릴까요?')) onChange(problem.starterCode)
+  const onAttempt = (correct: boolean): Reward | null => {
+    recordAttempt(id)
+    if (!correct) return null
+    setSolvedNow(true)
+    const reward = complete(id, problem.xp)
+    if (reward) setCelebrate(reward)
+    return reward
   }
 
   return (
@@ -86,6 +67,9 @@ function ProblemView({ id }: { id: string }) {
         </Link>
         <p className="crumb">
           {chapter.emoji} {chapter.name} · 스테이지 {index + 1}
+          <span className={`kind-tag kind-${problemKind(problem)}`}>
+            {kind.icon} {kind.label}
+          </span>
         </p>
         <h1>
           {problem.title} {completed && <span className="badge-done">⭐ 클리어</span>}
@@ -108,24 +92,8 @@ function ProblemView({ id }: { id: string }) {
       </aside>
 
       <section className="problem-right">
-        <CodeEditor value={code} onChange={onChange} />
-        <div className="toolbar">
-          <label className="stdin">
-            입력값(stdin)
-            <textarea value={stdin} onChange={(e) => setStdin(e.target.value)} rows={1} placeholder="입력 없음" />
-          </label>
-          <button className="btn btn-ghost" onClick={onResetCode} disabled={busy}>
-            ↺ 초기화
-          </button>
-          <button className="btn" onClick={onRun} disabled={busy}>
-            ▶ 실행
-          </button>
-          <button className="btn btn-primary" onClick={onSubmit} disabled={busy}>
-            ✅ 제출
-          </button>
-        </div>
-        <ResultPanel key={resultKey} state={panel} />
-        {justPassed && (
+        <Workspace problem={problem} onAttempt={onAttempt} />
+        {solvedNow && (
           <div className="next">
             {next ? (
               <Link className="btn btn-primary" to={`/problem/${next.id}`}>

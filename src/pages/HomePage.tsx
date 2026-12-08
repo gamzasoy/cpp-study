@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { chapters, isUnlocked } from '../content'
 import { useProgress } from '../store/progress'
+import { KIND_INFO, problemKind } from '../types'
 
 export default function HomePage() {
   const problems = useProgress((s) => s.problems)
@@ -42,6 +43,9 @@ export default function HomePage() {
                   <>
                     <span className="stage-dot">{completed ? '⭐' : unlocked ? i + 1 : '🔒'}</span>
                     <span className="stage-title">{p.title}</span>
+                    <span className={`kind-tag kind-${problemKind(p)}`} title={KIND_INFO[problemKind(p)].label}>
+                      {KIND_INFO[problemKind(p)].icon} {KIND_INFO[problemKind(p)].label}
+                    </span>
                     <span className="stage-xp">{p.xp} XP</span>
                   </>
                 )

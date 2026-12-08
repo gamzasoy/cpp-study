@@ -16,11 +16,14 @@ export function findProblem(id: string): { chapter: Chapter; problem: Problem; i
   return null
 }
 
-/** 바로 앞 문제를 풀었으면 해금. 첫 문제는 항상 열려 있음 */
+/**
+ * 바로 앞 문제를 풀었으면 해금. 첫 문제와 이미 푼 문제는 항상 열려 있음
+ * (새 문제가 중간에 추가돼도 이미 푼 스테이지가 잠기지 않도록)
+ */
 export function isUnlocked(problemId: string, isCompleted: (id: string) => boolean): boolean {
   const i = allProblems.findIndex((p) => p.id === problemId)
   if (i < 0) return false
-  return i === 0 || isCompleted(allProblems[i - 1].id)
+  return i === 0 || isCompleted(problemId) || isCompleted(allProblems[i - 1].id)
 }
 
 export function nextProblem(problemId: string): Problem | null {

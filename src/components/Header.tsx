@@ -12,6 +12,8 @@ export default function Header() {
   // 처음 화면에 들어왔을 때의 XP. 이후 XP가 바뀌면 XP 바를 반짝이게 한다
   const [initialXp] = useState(xp)
   const { level, current, needed } = levelFromXp(xp)
+  // 처음 화면에 들어왔을 때의 레벨. 레벨이 오르면 숫자를 튀어 오르게 한다
+  const [initialLevel] = useState(level)
   const shownStreak = displayStreak(streak, lastStudyDate, today)
 
   return (
@@ -26,7 +28,7 @@ export default function Header() {
         <span className="streak" title="연속 학습일">
           🔥 {shownStreak}일
         </span>
-        <span key={`lv-${level}`} className={`level ${xp !== initialXp ? 'level-pop' : ''}`}>
+        <span key={`lv-${level}`} className={`level ${level !== initialLevel ? 'level-pop' : ''}`}>
           Lv.{level}
         </span>
         <div className="xpbar" title={`${current} / ${needed} XP`}>

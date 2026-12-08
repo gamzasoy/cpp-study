@@ -41,16 +41,20 @@ describe('progress store 보상', () => {
     expect(s.complete('basic-01', 20, day)!.badges).toEqual(['first-step', 'never-give-up'])
   })
 
-  it('월드 클리어와 레벨업', () => {
+  it('월드 클리어 배지', () => {
     const s = useProgress.getState()
     let last = null
     for (const p of chapters[0].problems) {
       s.recordAttempt(p.id)
       last = s.complete(p.id, p.xp, day)
     }
-    // 20+20+25+30+35 = 130 XP → 레벨 2
-    expect(last).toMatchObject({ levelBefore: 1, levelAfter: 2 })
-    expect(last!.badges).toEqual(['no-hint-5', 'world-1'])
+    expect(last!.badges).toContain('world-1')
+    expect(useProgress.getState().badges).toHaveProperty('no-hint-5')
+  })
+
+  it('레벨업 정보', () => {
+    useProgress.setState({ xp: 90 })
+    expect(useProgress.getState().complete('basic-01', 20, day)).toMatchObject({ xp: 20, levelBefore: 1, levelAfter: 2 })
   })
 
   it('syncBadges 는 기존 진행 상황으로 배지를 지급', () => {
