@@ -86,6 +86,27 @@ export const BADGES: Badge[] = [
     earned: chapterClear(3),
   },
   {
+    id: 'world-4',
+    emoji: '🗼',
+    name: '탑의 정복자',
+    description: '월드 4를 모두 클리어했어요',
+    earned: chapterClear(4),
+  },
+  {
+    id: 'world-5',
+    emoji: '⚓',
+    name: '항구의 선장',
+    description: '월드 5를 모두 클리어했어요',
+    earned: chapterClear(5),
+  },
+  {
+    id: 'world-6',
+    emoji: '🗝️',
+    name: '미궁 탈출',
+    description: '월드 6을 모두 클리어했어요',
+    earned: chapterClear(6),
+  },
+  {
     id: 'lab-first',
     emoji: '🔬',
     name: '첫 실험',

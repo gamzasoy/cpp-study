@@ -31,7 +31,7 @@ const RULES: Rule[] = [
       if (IOSTREAM_NAMES.has(name)) {
         return `\`${name}\`을(를) 찾을 수 없어요. 맨 위에 #include <iostream> 이 있는지, 그리고 std::${name} 처럼 std:: 를 붙였는지 확인해 보세요.`
       }
-      return `\`${name}\`이라는 이름을 모르겠대요. 변수를 먼저 선언했는지(예: int ${name};), 철자나 대소문자가 맞는지 확인해 보세요.`
+      return `\`${name}\`이라는 이름을 모르겠대요. 변수라면 먼저 선언했는지(예: int ${name};), 함수라면 사용하는 곳보다 위에 만들었는지, 철자나 대소문자가 맞는지 확인해 보세요.`
     },
   },
   {
@@ -71,6 +71,11 @@ const RULES: Rule[] = [
   {
     pattern: new RegExp(`expected primary-expression before`),
     explain: () => '여기에 값이나 변수가 와야 하는데 빠져 있어요. 연산자나 괄호 사이가 비어 있지 않은지 확인해 보세요.',
+  },
+  {
+    pattern: /invalid operands of types/,
+    explain: () =>
+      '이 자료형끼리는 이 계산을 할 수 없어요. 포인터라면 * 를 붙여 가리키는 값을 꺼냈는지 확인해 보세요 (p 는 주소, *p 는 값).',
   },
   {
     pattern: /invalid conversion from|cannot convert/,

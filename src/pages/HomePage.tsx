@@ -78,7 +78,7 @@ export default function HomePage() {
       })}
 
       <section className="world world-soon">
-        <span className="world-emoji">🗼</span> 월드 4. 함수의 탑 — 곧 열려요!
+        <span className="world-emoji">🏰</span> 월드 7. 객체의 성 — 곧 열려요!
       </section>
     </main>
   )

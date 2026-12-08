@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { allProblems, chapters, isUnlocked, nextProblem } from '../content'
 import { problemKind } from '../types'
+import { findScenario } from '../content/memoryScenarios'
+import { BADGES } from '../lib/badges'
 
 describe('content', () => {
   it('문제 id 는 중복되지 않고 모든 문제에 힌트가 있다', () => {
     const ids = allProblems.map((p) => p.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const p of allProblems) expect(p.hints.length, p.id).toBeGreaterThan(0)
-    expect(chapters).toHaveLength(3)
+    expect(chapters.map((c) => c.id)).toEqual(chapters.map((_, i) => i + 1))
   })
 
   it('유형별 데이터가 올바르다', () => {
@@ -24,6 +26,7 @@ describe('content', () => {
         expect(p.tests.length, p.id).toBeGreaterThan(0)
         expect(p.starterCode, p.id).toContain('int main()')
       }
+      if (p.visual) expect(findScenario(p.visual), `${p.id} 의 visual`).toBeDefined()
     }
   })
 
@@ -32,6 +35,10 @@ describe('content', () => {
       const kinds = new Set(c.problems.map(problemKind))
       expect([...kinds].sort(), `월드 ${c.id}`).toEqual(['bugfix', 'code', 'output', 'puzzle'])
     }
+  })
+
+  it('모든 월드에 클리어 배지가 있다', () => {
+    for (const c of chapters) expect(BADGES.map((b) => b.id), `월드 ${c.id}`).toContain(`world-${c.id}`)
   })
 
   it('해금 규칙', () => {

@@ -18,6 +18,11 @@ describe('explainCompileErrors', () => {
     expect(one("<source>:6:18: error: 'total' was not declared in this scope").message).toContain('`total`')
   })
 
+  it('포인터 산술 실수와 아래에 만든 함수', () => {
+    expect(one("<source>:8:20: error: invalid operands of types 'int*' and 'int' to binary 'operator*'").message).toContain('*p')
+    expect(one("<source>:6:5: error: 'addBonus' was not declared in this scope").message).toContain('함수라면')
+  })
+
   it('중괄호, 따옴표, 연산자 방향', () => {
     expect(one("<source>:9:1: error: expected '}' at end of input").message).toContain('}')
     expect(one('<source>:3:18: error: missing terminating " character').message).toContain('따옴표')
