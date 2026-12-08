@@ -1,0 +1,29 @@
+import type { Chapter, Problem } from '../types'
+import chapter01 from './chapter01'
+import chapter02 from './chapter02'
+import chapter03 from './chapter03'
+
+export const chapters: Chapter[] = [chapter01, chapter02, chapter03]
+
+/** 학습 순서대로 펼친 전체 문제 목록 */
+export const allProblems: Problem[] = chapters.flatMap((c) => c.problems)
+
+export function findProblem(id: string): { chapter: Chapter; problem: Problem; index: number } | null {
+  for (const chapter of chapters) {
+    const index = chapter.problems.findIndex((p) => p.id === id)
+    if (index >= 0) return { chapter, problem: chapter.problems[index], index }
+  }
+  return null
+}
+
+/** 바로 앞 문제를 풀었으면 해금. 첫 문제는 항상 열려 있음 */
+export function isUnlocked(problemId: string, isCompleted: (id: string) => boolean): boolean {
+  const i = allProblems.findIndex((p) => p.id === problemId)
+  if (i < 0) return false
+  return i === 0 || isCompleted(allProblems[i - 1].id)
+}
+
+export function nextProblem(problemId: string): Problem | null {
+  const i = allProblems.findIndex((p) => p.id === problemId)
+  return i >= 0 && i + 1 < allProblems.length ? allProblems[i + 1] : null
+}
