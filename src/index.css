@@ -281,3 +281,126 @@ details summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; marg
 .piece-wrong { border-color: var(--bad); background: rgba(255, 107, 107, 0.12); }
 .puzzle-solved .piece { border-color: rgba(77, 212, 172, 0.4); cursor: default; }
 @keyframes piece-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+
+/* ---------- 4단계: 메모리 실험실 ---------- */
+.lab-banner {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 24px; padding: 16px 20px;
+  border-radius: 18px; border: 1px solid rgba(77, 212, 172, 0.45);
+  background: linear-gradient(90deg, rgba(77, 212, 172, 0.14), rgba(124, 92, 255, 0.14)); transition: transform 0.15s;
+}
+.lab-banner:hover { transform: translateY(-2px); }
+.lab-banner-emoji { font-size: 2rem; }
+.lab-banner-go { margin-left: auto; font-weight: 800; color: var(--accent-2); white-space: nowrap; }
+.visual-link { margin-top: 10px; border-color: rgba(77, 212, 172, 0.5); color: var(--accent-2); }
+
+.lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.lab-card {
+  display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 18px;
+  background: var(--panel); border: 1px solid var(--border); transition: transform 0.15s, border-color 0.15s;
+}
+.lab-card:hover { transform: translateY(-3px); border-color: var(--accent-2); }
+.lab-done { border-color: rgba(77, 212, 172, 0.5); }
+.lab-no { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+.lab-emoji { font-size: 2.2rem; }
+.lab-title { font-weight: 800; font-size: 1.1rem; }
+.lab-summary { color: var(--muted); font-size: 0.88rem; }
+.lab-meta { margin-top: 6px; font-size: 0.8rem; color: var(--accent-2); font-weight: 700; }
+
+.lab { max-width: 1300px; margin: 0 auto; padding: 20px 24px 48px; }
+.lab-head { margin-bottom: 16px; }
+.lab-head h1 { margin: 10px 0 4px; }
+
+/* 플레이어 */
+.player { display: flex; flex-direction: column; gap: 14px; }
+.player-main { display: grid; grid-template-columns: minmax(280px, 2fr) 3fr; gap: 16px; align-items: start; }
+.player-code { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; position: sticky; top: 70px; }
+.player-code h4 { margin-bottom: 6px; }
+.player-lines { padding: 8px 0; font-size: 0.92rem; }
+.code-line { display: flex; gap: 12px; padding: 1px 12px 1px 0; border-left: 3px solid transparent; transition: background 0.25s; }
+.code-no { width: 28px; flex: none; text-align: right; color: #5c6280; user-select: none; }
+.line-cur { background: rgba(124, 92, 255, 0.22); border-left-color: var(--accent); }
+.line-next { background: rgba(255, 204, 77, 0.08); border-left: 3px dashed var(--gold); }
+.tok-kw { color: #c792ea; }
+.tok-num { color: #f78c6c; }
+.player-legend { margin: 6px 0 0; font-size: 0.75rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.legend-cur, .legend-next { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.legend-cur { background: rgba(124, 92, 255, 0.5); }
+.legend-next { border: 2px dashed var(--gold); margin-left: 8px; }
+
+.player-note {
+  display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 14px;
+  background: var(--panel); border-left: 4px solid var(--accent-2);
+}
+.player-note p { margin: 0; }
+.player-step { flex: none; font-weight: 800; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+.player-explain { color: var(--good); font-weight: 700; margin-bottom: 4px !important; animation: pop 0.4s ease; }
+.player-predict { padding: 14px 16px; border-radius: 14px; border: 2px solid var(--gold); background: rgba(255, 204, 77, 0.06); animation: pop 0.35s ease; }
+.player-predict-q { margin: 0 0 10px; font-weight: 800; }
+.player-predict .muted { margin: 8px 0 0; }
+.player-controls { display: flex; align-items: center; gap: 8px; }
+.player-progress { flex: 1; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--border); transition: background 0.2s; }
+.dot-on { background: var(--accent); border-color: var(--accent); }
+.dot-q { border-radius: 3px; transform: rotate(45deg); border-color: var(--gold); }
+
+/* 메모리 그림 */
+.mem {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: 110px; min-height: 320px;
+  padding: 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+}
+.mem-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mem-col h4 { color: var(--accent-2); }
+.mem-col h4 small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+.mem-empty { color: var(--muted); font-size: 0.85rem; margin: 0; padding: 10px 0; }
+.mem-frame { border: 1px solid var(--border); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 8px; background: rgba(0, 0, 0, 0.15); animation: box-in 0.35s ease; }
+.mem-frame-top { border-color: rgba(124, 92, 255, 0.6); }
+.mem-frame-name { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.mem-frame-top .mem-frame-name { color: var(--accent); font-weight: 700; }
+.mem-box {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'head head' 'value addr';
+  gap: 4px 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--panel-2);
+  border: 1px solid var(--border); animation: box-in 0.35s ease;
+}
+.mem-box-head { grid-area: head; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.mem-labels { display: flex; flex-wrap: wrap; gap: 4px; }
+.mem-label { font-family: var(--mono); font-weight: 800; padding: 0 7px; border-radius: 6px; background: rgba(124, 92, 255, 0.25); }
+.mem-label small { font-weight: 400; color: var(--muted); }
+.mem-label-alias { background: rgba(255, 204, 77, 0.18); color: var(--gold); animation: pop-big 0.4s ease; }
+.mem-label-anon { background: none; color: var(--muted); font-weight: 400; font-family: inherit; font-size: 0.8rem; }
+.mem-type { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+.mem-value { grid-area: value; font-family: var(--mono); font-size: 1.15rem; font-weight: 800; background: var(--bg); border-radius: 6px; padding: 2px 10px; justify-self: start; min-width: 56px; }
+.mem-ptr { color: var(--accent-2); }
+.mem-null { color: var(--muted); font-weight: 600; }
+.mem-garbage { color: var(--muted); }
+.mem-dangling { color: var(--bad); }
+.mem-addr { grid-area: addr; font-family: var(--mono); font-size: 0.72rem; color: #6f7591; }
+.mem-cells { grid-column: 1 / -1; display: flex; gap: 0; }
+.mem-cell {
+  position: relative; overflow: hidden; flex: 1; display: flex; flex-direction: column; align-items: center; padding: 4px 2px;
+  background: var(--bg); border: 1px solid var(--border); font-family: var(--mono);
+}
+.mem-cell + .mem-cell { border-left: none; }
+.mem-cell:first-child { border-radius: 6px 0 0 6px; }
+.mem-cell:last-child { border-radius: 0 6px 6px 0; }
+.mem-cell-idx { font-size: 0.7rem; color: var(--muted); }
+.mem-cell-val { font-weight: 800; font-size: 1.05rem; }
+.mem-cell .mem-addr { font-size: 0.66rem; }
+.mem-freed { opacity: 0.55; border-style: dashed; border-color: var(--bad); }
+.mem-freed-tag { margin-right: 6px; font-family: inherit; font-size: 0.72rem; color: var(--bad); font-weight: 800; }
+.mem-flash {
+  position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: rgba(255, 204, 77, 0.35); animation: flash 1.2s ease forwards;
+}
+.mem-arrows { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.mem-arrow { fill: none; stroke: var(--accent-2); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw 0.6s ease; }
+.mem-arrow-bad { stroke: var(--bad); stroke-dasharray: 6 5; animation: none; }
+
+@keyframes box-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+@media (max-width: 1000px) {
+  .player-main { grid-template-columns: 1fr; }
+  .player-code { position: static; }
+  .mem { column-gap: 70px; }
+}

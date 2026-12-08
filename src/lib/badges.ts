@@ -1,11 +1,14 @@
 import { chapters } from '../content'
 import { levelFromXp } from './level'
+import { memoryScenarios } from '../content/memoryScenarios'
 
 /** 배지 조건 판정에 필요한 진행 상황 요약 */
 export interface BadgeContext {
   xp: number
   streak: number
   problems: Record<string, { completed: boolean; hintsUsed: number; attempts?: number }>
+  /** 완료한 메모리 실험 (이전 버전 저장 데이터에는 없을 수 있음) */
+  labs?: Record<string, unknown>
 }
 
 export interface Badge {
@@ -81,6 +84,20 @@ export const BADGES: Badge[] = [
     name: '동굴 탐험가',
     description: '월드 3을 모두 클리어했어요',
     earned: chapterClear(3),
+  },
+  {
+    id: 'lab-first',
+    emoji: '🔬',
+    name: '첫 실험',
+    description: '메모리 실험실에서 실험 하나를 끝까지 마쳤어요',
+    earned: (ctx) => Object.keys(ctx.labs ?? {}).length >= 1,
+  },
+  {
+    id: 'lab-all',
+    emoji: '🧭',
+    name: '메모리 탐험가',
+    description: '메모리 실험실의 모든 실험을 마쳤어요',
+    earned: (ctx) => memoryScenarios.every((m) => m.id in (ctx.labs ?? {})),
   },
   {
     id: 'streak-3',

@@ -4,6 +4,7 @@
  * - 버그 헌트: 시작 코드는 테스트를 통과하지 못함 (버그가 정말 있는지)
  * - 출력 맞히기: 실제 출력이 정답 보기와 일치하고, 다른 보기와는 다름
  * - 코드 퍼즐: 정답 순서로 놓은 코드가 컴파일됨
+ * - 메모리 시나리오: 코드가 컴파일되고, main 이 끝나기 직전 변수 값이 시각화와 실제로 같음
  */
 import { describe, expect, it } from 'vitest'
 import { spawnSync } from 'node:child_process'
@@ -13,6 +14,8 @@ import { join } from 'node:path'
 import { allProblems } from '../content'
 import { outputsMatch } from '../engine/grader'
 import { SOLUTIONS } from './solutions'
+import { memoryScenarios } from '../content/memoryScenarios'
+import { computeFrames } from '../engine/memory'
 
 const hasGpp = spawnSync('g++', ['--version']).status === 0
 const dir = hasGpp ? mkdtempSync(join(tmpdir(), 'cpp-quest-')) : ''
@@ -61,6 +64,38 @@ describe.skipIf(!hasGpp)('g++ 로 문제 데이터 검증', () => {
           expect(starter.ok, starter.err).toBe(true)
         }
       }
+    }, 60_000)
+  }
+})
+
+describe.skipIf(!hasGpp)('g++ 로 메모리 시나리오 검증', () => {
+  for (const m of memoryScenarios) {
+    it(m.id, () => {
+      // main 이 닫히기 직전(마지막 pop 직전) 상태의 main 변수들
+      const frames = computeFrames(m.steps)
+      const before = frames.at(-2)!.state
+      const main = before.frames.find((f) => f.name === 'main')!
+      const expected: string[] = []
+      const prints: string[] = []
+      for (const id of main.boxIds) {
+        const box = before.boxes[id]
+        const name = box.labels[0].name
+        if (box.type === 'int') {
+          expected.push(`${name}=${box.value}`)
+          prints.push(`std::cout << "${name}=" << ${name} << "\\n";`)
+        } else if (/^int\[\d+\]$/.test(box.type)) {
+          ;(box.value as number[]).forEach((v, i) => {
+            expected.push(`${name}[${i}]=${v}`)
+            prints.push(`std::cout << "${name}[${i}]=" << ${name}[${i}] << "\\n";`)
+          })
+        }
+      }
+      const lines = m.code.split('\n')
+      expect(lines.at(-1)).toBe('}')
+      const src = ['#include <iostream>', ...lines.slice(0, -1), ...prints, '}'].join('\n')
+      const b = build(src)
+      expect(b.ok, b.err).toBe(true)
+      expect(run(b.exe, '').trim().split('\n').filter(Boolean)).toEqual(expected)
     }, 60_000)
   }
 })

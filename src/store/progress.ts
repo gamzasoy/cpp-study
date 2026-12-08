@@ -29,6 +29,8 @@ interface ProgressState {
   drafts: Record<string, string>
   /** 배지 id → 받은 날짜 */
   badges: Record<string, string>
+  /** 완료한 메모리 실험 id → 완료 날짜 */
+  labs: Record<string, string>
 
   revealHint: (problemId: string) => void
   saveDraft: (problemId: string, code: string) => void
@@ -36,14 +38,40 @@ interface ProgressState {
   recordAttempt: (problemId: string) => void
   /** 문제 해결 처리. 이미 해결한 문제면 null */
   complete: (problemId: string, baseXp: number, now?: Date) => Reward | null
+  /** 메모리 실험 완료 처리. 이미 완료한 실험이면 null */
+  completeLab: (labId: string, xp: number, now?: Date) => Reward | null
   /** 조건을 이미 만족한 배지를 조용히 지급 (이전 버전 사용자용) */
   syncBadges: (now?: Date) => void
   reset: () => void
 }
 
+type Snapshot = Pick<ProgressState, 'xp' | 'streak' | 'lastStudyDate' | 'problems' | 'badges' | 'labs'>
+
+/** XP·스트릭을 올리고 새 배지를 지급한 뒤 보상 요약을 돌려준다 */
+function award(
+  s: Snapshot,
+  set: (patch: Partial<ProgressState>) => void,
+  xp: number,
+  now: Date,
+  patch: Partial<Pick<ProgressState, 'problems' | 'labs'>>,
+): Reward {
+  const next = {
+    xp: s.xp + xp,
+    streak: nextStreak(s.streak, s.lastStudyDate, now),
+    lastStudyDate: toDateKey(now),
+    problems: patch.problems ?? s.problems,
+    labs: patch.labs ?? s.labs,
+  }
+  const badgeIds = newlyEarnedBadges(next, s.badges)
+  const badges = { ...s.badges }
+  for (const b of badgeIds) badges[b] = toDateKey(now)
+  set({ ...next, badges })
+  return { xp, levelBefore: levelFromXp(s.xp).level, levelAfter: levelFromXp(next.xp).level, badges: badgeIds }
+}
+
 const empty = (): ProblemProgress => ({ completed: false, hintsUsed: 0, earnedXp: 0, attempts: 0 })
 
-const initial = { xp: 0, streak: 0, lastStudyDate: null, problems: {}, drafts: {}, badges: {} }
+const initial = { xp: 0, streak: 0, lastStudyDate: null, problems: {}, drafts: {}, badges: {}, labs: {} }
 
 export const useProgress = create<ProgressState>()(
   persist(
@@ -71,22 +99,15 @@ export const useProgress = create<ProgressState>()(
         const p = s.problems[id] ?? empty()
         if (p.completed) return null
         const earned = xpWithHints(baseXp, p.hintsUsed)
-        const next = {
-          xp: s.xp + earned,
-          streak: nextStreak(s.streak, s.lastStudyDate, now),
-          lastStudyDate: toDateKey(now),
+        return award(s, set, earned, now, {
           problems: { ...s.problems, [id]: { ...p, completed: true, earnedXp: earned } },
-        }
-        const badgeIds = newlyEarnedBadges(next, s.badges)
-        const badges = { ...s.badges }
-        for (const b of badgeIds) badges[b] = toDateKey(now)
-        set({ ...next, badges })
-        return {
-          xp: earned,
-          levelBefore: levelFromXp(s.xp).level,
-          levelAfter: levelFromXp(next.xp).level,
-          badges: badgeIds,
-        }
+        })
+      },
+
+      completeLab: (labId, xp, now = new Date()) => {
+        const s = get()
+        if (labId in s.labs) return null
+        return award(s, set, xp, now, { labs: { ...s.labs, [labId]: toDateKey(now) } })
       },
 
       syncBadges: (now = new Date()) => {

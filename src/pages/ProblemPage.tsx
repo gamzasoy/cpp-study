@@ -77,6 +77,11 @@ function ProblemView({ id }: { id: string }) {
         <section className="lesson">
           <h3>📖 레슨</h3>
           <RichText text={problem.lesson} />
+          {problem.visual && (
+            <Link to={`/lab/${problem.visual}?from=${problem.id}`} className="btn btn-ghost visual-link">
+              🧪 메모리 속에서 직접 보기
+            </Link>
+          )}
         </section>
         <section className="task">
           <h3>🎯 미션</h3>
@@ -107,7 +112,13 @@ function ProblemView({ id }: { id: string }) {
           </div>
         )}
       </section>
-      {celebrate && <Celebration reward={celebrate} next={next} onClose={() => setCelebrate(null)} />}
+      {celebrate && (
+        <Celebration
+          reward={celebrate}
+          next={next ? { to: `/problem/${next.id}`, label: '다음 스테이지 →' } : null}
+          onClose={() => setCelebrate(null)}
+        />
+      )}
     </main>
   )
 }

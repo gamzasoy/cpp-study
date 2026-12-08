@@ -18,6 +18,15 @@ export default function HomePage() {
         </p>
       </section>
 
+      <Link to="/lab" className="lab-banner">
+        <span className="lab-banner-emoji">🧪</span>
+        <span>
+          <strong>메모리 실험실</strong>
+          <span className="muted"> 변수, 참조, 포인터가 메모리 속에서 어떻게 움직이는지 눈으로 확인해 보세요</span>
+        </span>
+        <span className="lab-banner-go">입장 →</span>
+      </Link>
+
       {chapters.map((chapter) => {
         const chapterDone = chapter.problems.filter((p) => done(p.id)).length
         return (

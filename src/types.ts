@@ -14,6 +14,8 @@ interface BaseProblem {
   task: string
   hints: string[]
   xp: number
+  /** 레슨과 연결된 메모리 실험실 시나리오 id */
+  visual?: string
 }
 
 /** 코드를 직접 작성해 테스트를 통과하는 문제. bugfix 는 버그가 숨은 코드를 고치는 문제 */

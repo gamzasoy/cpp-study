@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { BADGES, newlyEarnedBadges } from '../lib/badges'
 import { useProgress } from '../store/progress'
 import { chapters } from '../content'
+import { memoryScenarios } from '../content/memoryScenarios'
 
 const day = new Date(2026, 11, 8)
 
@@ -55,6 +56,17 @@ describe('progress store 보상', () => {
   it('레벨업 정보', () => {
     useProgress.setState({ xp: 90 })
     expect(useProgress.getState().complete('basic-01', 20, day)).toMatchObject({ xp: 20, levelBefore: 1, levelAfter: 2 })
+  })
+
+  it('메모리 실험 완료 보상과 배지', () => {
+    const s = useProgress.getState()
+    const r = s.completeLab('variables', 15, day)
+    expect(r).toMatchObject({ xp: 15, badges: ['lab-first'] })
+    expect(useProgress.getState().completeLab('variables', 15, day)).toBeNull()
+    let last = null
+    for (const m of memoryScenarios.slice(1)) last = useProgress.getState().completeLab(m.id, m.xp, day)
+    expect(last!.badges).toContain('lab-all')
+    expect(useProgress.getState().xp).toBe(memoryScenarios.reduce((n, m) => n + m.xp, 0) - memoryScenarios[0].xp + 15)
   })
 
   it('syncBadges 는 기존 진행 상황으로 배지를 지급', () => {

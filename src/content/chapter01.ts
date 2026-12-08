@@ -87,6 +87,7 @@ int main() {
     {
       id: 'basic-03',
       title: '변수와 계산',
+      visual: 'variables',
       lesson: `**변수**는 값을 담는 상자예요. 정수는 \`int\` 상자에 담아요.
 
 \`\`\`

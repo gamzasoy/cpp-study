@@ -1,18 +1,19 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import type { Reward } from '../store/progress'
-import type { Problem } from '../types'
 import { badgeById } from '../lib/badges'
 import { useCountUp } from '../lib/useCountUp'
 import Confetti from './Confetti'
 
 interface Props {
   reward: Reward
-  next: Problem | null
+  /** 축하 창의 기본 버튼 (다음 스테이지 등). 없으면 월드맵으로 */
+  next: { to: string; label: string } | null
+  title?: string
   onClose: () => void
 }
 
-export default function Celebration({ reward, next, onClose }: Props) {
+export default function Celebration({ reward, next, title = '스테이지 클리어!', onClose }: Props) {
   const xp = useCountUp(reward.xp, 900, 350)
   const leveledUp = reward.levelAfter > reward.levelBefore
   const badges = reward.badges.map(badgeById).filter((b) => b !== undefined)
@@ -34,7 +35,7 @@ export default function Celebration({ reward, next, onClose }: Props) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="celebration-trophy">🎉</div>
-        <h2>스테이지 클리어!</h2>
+        <h2>{title}</h2>
         <p className="celebration-xp">+{xp} XP</p>
 
         {leveledUp && (
@@ -66,8 +67,8 @@ export default function Celebration({ reward, next, onClose }: Props) {
             코드 다시 보기
           </button>
           {next ? (
-            <Link className="btn btn-primary" to={`/problem/${next.id}`} autoFocus>
-              다음 스테이지 →
+            <Link className="btn btn-primary" to={next.to} autoFocus>
+              {next.label}
             </Link>
           ) : (
             <Link className="btn btn-primary" to="/" autoFocus>
